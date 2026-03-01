@@ -246,10 +246,13 @@ fn execute_command(
     // Resolve command aliases
     let resolved_args = config.resolve_command(&full_args);
 
-    // Extract command and process with config for custom search engine
-    let command = utils::get_command_from_query_string(&resolved_args);
-    let url =
-        BunnylolCommandRegistry::process_command_with_config(command, &resolved_args, Some(config));
+    // If the resolved alias is a raw URL, use it directly; otherwise route through the registry
+    let url = if resolved_args.starts_with("http://") || resolved_args.starts_with("https://") {
+        resolved_args
+    } else {
+        let command = utils::get_command_from_query_string(&resolved_args);
+        BunnylolCommandRegistry::process_command_with_config(command, &resolved_args, Some(config))
+    };
 
     // Print URL
     println!("{}", url);

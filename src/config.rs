@@ -304,7 +304,8 @@ impl BunnylolConfig {
 default_search = "{}"
 
 # Custom command aliases
-# Example: work = "gh mycompany/repo"
+# Map to commands: work = "gh mycompany/repo"
+# Map to URLs: finances = "https://docs.google.com/d/..."
 [aliases]
 {}
 
@@ -426,6 +427,40 @@ mod tests {
             url,
             "https://github.com/search?q=mycompany&type=repositories"
         );
+    }
+
+    #[test]
+    fn test_resolve_command_with_url_alias() {
+        let mut config = BunnylolConfig::default();
+        config.aliases.insert(
+            "finances".to_string(),
+            "https://docs.google.com/spreadsheets/d/abc123".to_string(),
+        );
+        config.aliases.insert(
+            "chess".to_string(),
+            "https://chess.com".to_string(),
+        );
+
+        // URL aliases should be returned as-is
+        let resolved = config.resolve_command("finances");
+        assert_eq!(resolved, "https://docs.google.com/spreadsheets/d/abc123");
+        assert!(resolved.starts_with("https://"));
+
+        let resolved = config.resolve_command("chess");
+        assert_eq!(resolved, "https://chess.com");
+    }
+
+    #[test]
+    fn test_resolve_command_with_http_url_alias() {
+        let mut config = BunnylolConfig::default();
+        config.aliases.insert(
+            "local".to_string(),
+            "http://localhost:3000/dashboard".to_string(),
+        );
+
+        let resolved = config.resolve_command("local");
+        assert_eq!(resolved, "http://localhost:3000/dashboard");
+        assert!(resolved.starts_with("http://"));
     }
 
     #[test]

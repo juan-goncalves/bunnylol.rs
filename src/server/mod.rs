@@ -56,12 +56,18 @@ mod server_impl {
                 println!("bunnylol command: {}", cmd_str);
 
                 let resolved = config.resolve_command(cmd_str);
-                let command = utils::get_command_from_query_string(&resolved);
-                let redirect_url = BunnylolCommandRegistry::process_command_with_config(
-                    command,
-                    &resolved,
-                    Some(config.inner()),
-                );
+
+                let redirect_url =
+                    if resolved.starts_with("http://") || resolved.starts_with("https://") {
+                        resolved
+                    } else {
+                        let command = utils::get_command_from_query_string(&resolved);
+                        BunnylolCommandRegistry::process_command_with_config(
+                            command,
+                            &resolved,
+                            Some(config.inner()),
+                        )
+                    };
                 println!("redirecting to: {}", redirect_url);
 
                 // Track command in history if enabled
